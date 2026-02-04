@@ -1,106 +1,125 @@
-Projeto Full Stack Sênior - Gestão de Artistas e Álbuns
+Projeto Full Stack Sênior – Gestão de Artistas e Álbuns
 
 Candidato: Cleber Benedito Bazzano Moraes
-Vaga: Engenheiro de Computação - Senior
-Processo Seletivo: Edital Nº 001/2026/SEPLAG
+Vaga: Engenheiro de Computação – Sênior
+Processo Seletivo: Edital nº 001/2026/SEPLAG
 
-Sobre o Projeto
-Este projeto consiste em uma solução Full Stack para gerenciamento de discografia musical. A aplicação permite o cadastro de artistas e álbuns, upload de capas de discos e integração com sistemas externos. A solução foi containerizada para garantir portabilidade e facilidade de execução.
+1. Apresentação do Projeto
+Este projeto consiste no desenvolvimento de uma solução Full Stack para gerenciamento de discografia musical, contemplando o cadastro de artistas e seus respectivos álbuns, upload e gerenciamento de capas de discos, além de integração com sistemas externos regionais.
 
-Tecnologias Utilizadas
-Back End:
+A solução foi concebida com foco em arquitetura, segurança, escalabilidade e boas práticas de engenharia de software, sendo integralmente containerizada para garantir portabilidade, reprodutibilidade do ambiente e facilidade de execução em diferentes contextos.
+
+2. Tecnologias Utilizadas
+Backend
 Linguagem: Java 17
 Framework: Spring Boot 3
 Banco de Dados: PostgreSQL 15
-Migrations: Flyway
-Storage (Arquivos): MinIO (Compatível com AWS S3)
+Versionamento de Schema: Flyway
+Armazenamento de Arquivos: MinIO (compatível com AWS S3)
 Segurança: Spring Security + JWT (JSON Web Token)
-Documentação: OpenAPI 3.0 (Swagger)
-Front End:
+Documentação da API: OpenAPI 3.0 (Swagger)
+
+Frontend
 Framework: React.js
 Estilização: Tailwind CSS
-Gerenciamento de Estado: Context API / Hooks (BehaviorSubject Pattern)
+Gerenciamento de Estado: Context API e Hooks (inspirado no padrão BehaviorSubject)
 Build Tool: Vite
-Infraestrutura:
-Containerização: Docker & Docker Compose
+Infraestrutura
+Containerização: Docker e Docker Compose
 
-Arquitetura da Solução
-A aplicação foi desenhada seguindo o padrão de Arquitetura em Camadas (Layered Architecture) e princípios de REST, visando desacoplamento e manutenibilidade.
-Camada de Apresentação (Frontend): SPA (Single Page Application) em React que consome a API REST. Implementa o padrão Facade para abstrair a complexidade das chamadas HTTP.
-Camada de Controle (Controllers): Exposição dos endpoints REST, versionamento (/v1) e validação de entrada.
-Camada de Serviço (Services): Contém toda a regra de negócio, incluindo a lógica de sincronização de regionais e tratamento de arquivos.
-Camada de Persistência (Repositories): Acesso ao banco de dados PostgreSQL via Spring Data JPA.
-Integração (External): Módulo responsável pela comunicação com APIs externas (Regionais) e Storage (MinIO).
+3. Arquitetura da Solução
+A aplicação foi projetada seguindo o padrão de Arquitetura em Camadas (Layered Architecture) e os princípios REST, priorizando baixo acoplamento, alta coesão e manutenibilidade.
 
-Estrutura de Dados (Banco de Dados)
-O esquema do banco foi versionado via Flyway (/db/migration).
-Usuario: Gestão de acesso (login/senha).
-Artista: Entidade pai, contendo dados básicos do artista.
-Album: Entidade filha, vinculada a um artista (N:1), contendo a referência da imagem (URL).
-Regional: Tabela de cache local para a integração externa, contendo flag ativo.
+Camada de Apresentação (Frontend):
+SPA (Single Page Application) desenvolvida em React, responsável pela interação com o usuário e consumo da API REST. Implementa abstração das chamadas HTTP, reduzindo o acoplamento com a camada backend.
 
-Decisões Técnicas
-MinIO para Uploads:
-Motivo: Simular um ambiente real de Cloud (S3) localmente.
-Implementação: As imagens não são salvas no banco (BLOB), mas sim no MinIO. O banco armazena apenas a URL. Para segurança, utilizou-se Presigned URLs com expiração de 30 minutos, evitando exposição pública direta do bucket.
-Sincronização de Regionais (Requisito Sênior):
-Estratégia: Foi implementado um Scheduled Task que roda periodicamente.
-Algoritmo: Para atender ao requisito de "menor complexidade algorítmica", utilizou-se a estrutura de Map (HashMap) para comparação em memória (complexidade próxima a O(n)), evitando consultas aninhadas ao banco (O(n²)).
-Registro novo na API -> Insert.
-Registro ausente na API -> Update (ativo=false).
-Registro alterado -> Update (ativo=false) + Insert (novo).
-Autenticação JWT:
-Escolhida para manter a API Stateless (sem sessão no servidor), facilitando escalabilidade horizontal se necessário.
+Camada de Controle (Controllers):
+Exposição dos endpoints REST versionados (/v1), validação de dados de entrada e orquestração das requisições.
 
-Como Executar o Projeto
-A aplicação está totalmente dockerizada. Não é necessário instalar Java ou Node.js localmente para rodar, apenas o Docker.
+Camada de Serviço (Services):
+Concentra toda a lógica de negócio da aplicação, incluindo regras de domínio, sincronização de dados regionais e tratamento de arquivos.
 
-Pré-requisitos
-Docker Desktop instalado e rodando.
+Camada de Persistência (Repositories):
+Responsável pelo acesso ao banco de dados PostgreSQL utilizando Spring Data JPA.
 
-Git.
+Camada de Integração (External):
+Módulo dedicado à comunicação com APIs externas (Regionais) e com o serviço de armazenamento de arquivos (MinIO).
+
+4. Estrutura de Dados (Banco de Dados)
+O esquema do banco de dados é versionado e controlado via Flyway (/db/migration), garantindo rastreabilidade e consistência entre ambientes.
+Usuário: Controle de acesso e autenticação (login/senha).
+Artista: Entidade principal do domínio, contendo dados cadastrais do artista.
+Álbum: Entidade associada ao artista (relação N:1), contendo metadados e referência da capa (URL).
+Regional: Tabela de cache local utilizada para integração externa, com controle de status por meio de flag ativo.
+
+5. Decisões Técnicas Relevantes
+5.1 Armazenamento de Arquivos com MinIO
+Motivação: Simular um ambiente real de cloud storage (AWS S3) em ambiente local.
+
+Implementação:
+As imagens não são armazenadas no banco de dados como BLOB. Apenas a URL é persistida, enquanto os arquivos ficam no MinIO.
+Para maior segurança, são utilizadas Presigned URLs com expiração de 30 minutos, evitando exposição pública direta do bucket.
+
+5.2 Sincronização de Regionais (Requisito de Nível Sênior)
+Estratégia: Implementação de um Scheduled Task para sincronização periódica com a API externa.
+
+Critério Algorítmico:
+Para atender ao requisito de menor complexidade algorítmica, foi utilizada uma estrutura de dados do tipo Map (HashMap) para comparação em memória, atingindo complexidade próxima a O(n) e evitando consultas aninhadas ao banco (O(n²)).
+Registro novo na API externa → Insert
+Registro ausente na API externa → Update (ativo = false)
+Registro alterado → Update (ativo = false) + Insert (novo registro)
+
+5.3 Autenticação e Segurança
+JWT (JSON Web Token) foi adotado para manter a API stateless, eliminando sessões no servidor e facilitando eventual escalabilidade horizontal.
+
+6. Execução do Projeto
+A aplicação encontra-se totalmente dockerizada, não sendo necessária a instalação local de Java ou Node.js.
+
+Pré-requisitos:
+Docker Desktop instalado e em execução
+Git
 Passo a Passo
 Clone o repositório:
-
 git clone https://github.com/cleberbazzano/fullstack.git
 cd fullstack
 
 Suba os containers:
-Na raiz do projeto (onde está o docker-compose.yml), execute:
 docker-compose up --build
 
-Aguarde alguns minutos. O Maven irá baixar as dependências do Java e o Node irá baixar as do React.
-Acesse a Aplicação:
-Frontend (Aplicação): http://localhost:5173
+Aguarde a inicialização completa (download de dependências do Maven e Node).
+
+Acessos
+Frontend: http://localhost:5173
 Login: admin
-Senha: admin123 (ou a que foi configurada na migration)
+Senha: admin123 (ou conforme definido na migration)
+Backend (Swagger): http://localhost:8080/swagger-ui.html
+Utilize /auth/login para obter o token e autorizar no Swagger.
+MinIO Console: http://localhost:9001
+Usuário: minioadmin
+Senha: minioadmin
 
-Backend (Swagger/Documentação): http://localhost:8080/swagger-ui.html
-Utilize o endpoint /auth/login para pegar o token e use o botão "Authorize" no Swagger.
-MinIO Console (Arquivos): http://localhost:9001
-User: minioadmin
-Pass: minioadmin
-
-Status de Implementação
-<!-- COMENTÁRIO: Permanecem pendentes a implementação de testes unitários automatizados, visando cobertura mínima e validação isolada das regras de negócio, bem como a camada de comunicação WebSocket, prevista para eventos em tempo real. Tais pendências não afetam a execução atual das funcionalidades implementadas, porém são necessárias para atendimento integral aos critérios de qualidade, manutenibilidade e extensibilidade do sistema. -->
+7. Status de Implementação
 Backend
-[x] CRUD de Artistas e Álbuns
-[x] Paginação e Ordenação
-[x] Upload de Imagens (MinIO)
-[x] Segurança (JWT e CORS)
-[x] Documentação Swagger
-[x] Flyway Migrations
-[x] Integração Regionais (Sync Service)
-[x] Health Checks (Actuator)
-[ ] Testes Unitários <!-- Pendente -->
-[ ] WebSocket <!-- Pendente -->
+ CRUD de Artistas e Álbuns
+ Paginação e Ordenação
+ Upload de Imagens (MinIO)
+ Segurança (JWT e CORS)
+ Documentação Swagger
+ Migrations com Flyway
+ Integração com Regionais (Sync Service)
+ Health Checks (Actuator)
+ Testes Unitários Automatizados (pendente)
+ WebSocket (pendente)
 
 Frontend
-[x] Login e Autenticação
-[x] Listagem de Artistas (Cards)
-[x] Detalhes do Artista e Álbuns
-[x] Cadastro e Edição
-[x] Upload de Capa
+ Login e Autenticação
+ Listagem de Artistas (Cards)
+ Detalhamento de Artistas e Álbuns
+ Cadastro e Edição
+ Upload de Capas
 
-Justificativa de Priorização
-<!-- COMENTÁRIO: Devido à complexidade e ao prazo, priorizei a entrega de uma arquitetura sólida (Docker, Segurança, Integração S3 e Sincronização de Regionais), garantindo que o núcleo da aplicação ("Core Business") funcionasse perfeitamente. Recursos como WebSocket e cobertura total de testes unitários foram despriorizados em favor da estabilidade da integração externa e da qualidade do código entregue. -->
+8. Justificativa de Priorização
+
+Diante da complexidade do escopo e das restrições de prazo, optei por priorizar a entrega de uma arquitetura backend sólida, segura e aderente às boas práticas, assegurando o pleno funcionamento do núcleo da aplicação (Core Business). Foram priorizados aspectos estruturais como containerização, segurança, integração com armazenamento S3 (MinIO) e sincronização com sistemas externos regionais.
+
+Funcionalidades complementares, como comunicação em tempo real via WebSocket e cobertura total de testes unitários automatizados, foram conscientemente postergadas. Essa decisão teve como objetivo garantir estabilidade, consistência arquitetural e qualidade do código entregue, mantendo tais itens claramente mapeados como evolução futura do sistema.
